@@ -1,26 +1,31 @@
 import json
 from tkinter import *
-from tkinter import ttk, filedialog
-
-
-def add_data(data_add):
-    pass
+from tkinter import ttk, filedialog, messagebox
 
 def update_data():
     pass
 
 data = list()
-user_inteface = dict()
 with open("data.json", "r", encoding="utf-8") as file:
     json_data = json.load(file)
-    user_inteface.update(json_data[0])
-    data.extend(json_data[1])
+    data.extend(json_data)
 
+#last
+def add_data(name_data, data_add):
+    data[1][name_data] = data_add
+    with open("data.json", "w", encoding="utf-8") as file:
+        json.dump(data, file, ensure_ascii=False, indent=4)
+    for n in data[0]["object_properties"]:
+        settings[n] = None 
 
+settings = dict()
+for i in data[0]["object_properties"]:
+    settings[i] = None
+        
 WIDTHW, HEIGHTW, XW, YW = 500, 500, 100, 50
 if __name__ == "__main__":
     root = Tk()
-    root.title(user_inteface["app_name"])
+    root.title("Injir")
     root.geometry(f"{WIDTHW}x{HEIGHTW}+{XW}+{YW}")
     root.minsize(300, 200)
     
@@ -39,17 +44,30 @@ if __name__ == "__main__":
     object_variable_entry.grid(column=0, row=2, sticky=EW, padx=5, pady=2)
 
     def search_data():
-        pass
+        n = object_variable_entry.get()
+        typeEl = data[0]["object_type"][object_parameters_combobox.current()]
+        try:
+            if typeEl == "int":
+                settings[object_parameters_combobox.get()] = int(n)
+            if typeEl == "float":
+                settings[object_parameters_combobox.get()] = float(n)
+            else:
+                settings[object_parameters_combobox.get()] = n
+        except(ValueError, TypeError):
+            messagebox.showerror("Error: data type", "Error")
+        
+
     ttk.Button(root, text="Search", command=search_data).grid(column=0, row=3, sticky=EW, padx=5, pady=2)
 
     #row1
-    def clear_one_property():
-        pass
-    ttk.Button(root, text=" Clear this\nparameter", command=search_data).grid(column=1, row=1, rowspan=2, sticky=EW, padx=5, pady=2)
+    def clear_one_setting():
+        settings[object_parameters_combobox.get()] = None
+    ttk.Button(root, text=" Clear this\nparameter", command=clear_one_setting).grid(column=1, row=1, rowspan=2, sticky=EW, padx=5, pady=2)
 
     def clear_search():
-        pass
-    ttk.Button(root, text="Clear all parameters", command=search_data).grid(column=1, row=3, sticky=EW, padx=5, pady=2)
+        for i in settings:
+            settings[i] = None
+    ttk.Button(root, text="Clear all parameters", command=clear_search).grid(column=1, row=3, sticky=EW, padx=5, pady=2)
 
     #table
     count_columns = []
